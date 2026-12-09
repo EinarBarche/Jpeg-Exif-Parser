@@ -6,6 +6,7 @@ class ExifParsing()
     static readonly Dictionary<int, string> ExifTagNames = new Dictionary<int, string>();
     static double CalculateFraction(byte[] bytes)
     {
+        // make sure the value was read fully
         if(bytes.Length != 8)
         {
             Console.WriteLine("Expected length to be 8 bytes");
@@ -14,7 +15,7 @@ class ExifParsing()
         // read the numerator and denominator parts
         uint numerator = BinaryPrimitives.ReadUInt32BigEndian(new ArraySegment<byte>(bytes, 0, 4));
         uint denominator = BinaryPrimitives.ReadUInt32BigEndian(new ArraySegment<byte>(bytes, 4, 4));
-        
+        // return error for invalid value
         if(denominator == 0)
         {
             Console.WriteLine("Invalid denominator");
@@ -86,6 +87,7 @@ class ExifParsing()
                 binaryReader.BaseStream.Position = position;
                 // display the data to the user 
 
+                // make sure the string is not empty in case the file is incomplete
                 if (entry_data.Length == 0)
                 {
                     Console.WriteLine("Invalid Exif Entry");
@@ -93,6 +95,7 @@ class ExifParsing()
                 }
                 if (ExifTagNames.ContainsKey(Tag))
                 {
+                    // Print to console and optionally save to file
                     Console.WriteLine(ExifTagNames[Tag] + ": " + entry_data);
                     if (SaveFile)
                     {
@@ -101,6 +104,7 @@ class ExifParsing()
                 }
                 else
                 {
+                    // Print to console and optionally save to file
                     Console.WriteLine("Tag name unknown: " + entry_data);
                     if (SaveFile)
                     {
@@ -127,7 +131,8 @@ class ExifParsing()
                 // display only the values in the names table
                 if (ExifTagNames.ContainsKey(Tag)) {
                     Console.WriteLine(ExifTagNames[Tag] + ": " + $"{Math.Round(Degrees + (Minutes / 60.0) + (Seconds / 3600.0), 4)}");
-                    if (Out.GetType() == typeof(StreamWriter))
+                    // save to file
+                    if (SaveFile)
                     {
                         Out.WriteLine(ExifTagNames[Tag] + ": " + $"{Math.Round(Degrees + (Minutes / 60.0) + (Seconds / 3600.0), 4)}");
                     }
@@ -222,6 +227,7 @@ class ExifParsing()
             bool SaveFile = Console.ReadLine().ToLower() == "yes";
             if (SaveFile)
             {
+                // repeat untill user enters a valid name
                 while (SaveName.Length == 0 || File.Exists(SaveName + ".txt") )
                 {
                     if(SaveName.Length > 0)
@@ -231,13 +237,14 @@ class ExifParsing()
                     Console.Write("Enter a name for the file: ");
                     SaveName = Console.ReadLine();
                 }
+                // Save the file as text
                 OutputFileStream = new StreamWriter(SaveName.Replace(".txt", "") + ".txt");
             }
 
             // The tiff header starts after the Exif header
             long StartTiffHeader = BinaryReader.BaseStream.Position;
        
-            // Check that the file uses big-endian order
+            // Check that the file uses big-endian byte order
             if ((Encoding.ASCII.GetString(BinaryReader.ReadBytes(2)) != "MM"))
             {
                 Console.WriteLine("Expected big-endian byte order");
@@ -265,6 +272,7 @@ class ExifParsing()
             }
             if (SaveFile)
             {
+                // Call dispose to complete output file writing
                 OutputFileStream.Dispose();
                 Console.WriteLine($"Saved output file as {SaveName + ".txt"}");
             }
