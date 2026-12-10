@@ -119,7 +119,7 @@ class ExifParsing()
                 long Position = binaryReader.BaseStream.Position;
                 uint DataOffset = BinaryPrimitives.ReadUInt32BigEndian(Data);
                 binaryReader.BaseStream.Position = StartTiffHeader + DataOffset;
-                // split and format each component of the latitude/longtitude
+                // split and format each component of the latitude/longitude
                 double Degrees = CalculateFraction(binaryReader.ReadBytes(8));
                 double Minutes = CalculateFraction(binaryReader.ReadBytes(8));
                 double Seconds = CalculateFraction(binaryReader.ReadBytes(8));
@@ -159,7 +159,7 @@ class ExifParsing()
         ExifTagNames.Add(0x9291, "SubSecTimeOriginal");
         ExifTagNames.Add(0x9292, "SubSecTime");
         ExifTagNames.Add(0x0001, "GPSLatitudeRef");
-        ExifTagNames.Add(0x0003, "GPSLongtitudeRef");
+        ExifTagNames.Add(0x0003, "GPSLongitudeRef");
         ExifTagNames.Add(0x0002, "GPSLatitude");
         ExifTagNames.Add(0x0004, "GPSLongitude");
 
